@@ -21,7 +21,11 @@ public class MemberService {
         return memberRepository.save(member);
     }
 
-    public Optional<Member> findByUsername(String username){
+    public Optional<Member> findByUsername(String username) {   // 되살리기
         return memberRepository.findByUsername(username);
+    }
+
+    public Optional<Member> findByApiKey(String apiKey){
+        return memberRepository.findByApiKey(apiKey);
     }
 }
