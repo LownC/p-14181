@@ -13,18 +13,25 @@ import java.util.Optional;
 
 import static jakarta.persistence.CascadeType.PERSIST;
 import static jakarta.persistence.CascadeType.REMOVE;
+import com.back.domain.member.member.entity.Member;
+import jakarta.persistence.ManyToOne;
+import static jakarta.persistence.FetchType.LAZY;
+
 
 @Entity
 @Getter
 @NoArgsConstructor
 public class Post extends BaseEntity {
+    @ManyToOne(fetch = LAZY)
+    private Member author;
     private String title;
     private String content;
 
     @OneToMany(mappedBy = "post", cascade = {PERSIST, REMOVE}, orphanRemoval = true)
     private final List<PostComment> comments = new ArrayList<>();
 
-    public Post(String title, String content) {
+    public Post(Member author, String title, String content) {
+        this.author = author;
         this.title = title;
         this.content = content;
     }
@@ -34,8 +41,8 @@ public class Post extends BaseEntity {
         this.content = content;
     }
 
-    public PostComment addComment(String content) {
-        PostComment postComment = new PostComment(this, content);
+    public PostComment addComment(Member author, String content) {
+        PostComment postComment = new PostComment(author,this, content);
         comments.add(postComment);
 
         return postComment;
