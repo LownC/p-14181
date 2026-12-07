@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import com.back.domain.member.member.entity.Member;
 import com.back.domain.member.member.service.MemberService;
+import com.back.global.exception.ServiceException;
 
 
 @RestController
@@ -84,8 +85,8 @@ public class ApiV1PostController {
             @NotBlank @Size(min = 2, max = 30) String username,
             @NotBlank @Size(min = 2, max = 30) String password
     ) {
-        Member actor = memberService.findByUsername(username).get();
-        if(!actor.getPassword().equals(password)) throw new IllegalArgumentException("비밀번호가 일치하지 않습니다.");
+        Member actor = memberService.findByUsername(username).orElseThrow(() -> new ServiceException("404-1", "존재하지 않는 회원입니다."));
+        if(!actor.getPassword().equals(password)) throw new ServiceException("401-2", "비밀번호가 일치하지 않습니다.");
         Post post = postService.write(actor, reqBody.title, reqBody.content);
 
         return new RsData<>(
