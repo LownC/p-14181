@@ -5,6 +5,8 @@ import com.back.domain.member.member.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.Optional;
+import com.back.global.exception.ServiceException;
+
 
 @Service
 @RequiredArgsConstructor
@@ -16,12 +18,16 @@ public class MemberService {
     }
 
     public Member join(String username, String password, String nickname) {
+        findByUsername(username)
+                .ifPresent(_ -> {
+                    throw new ServiceException("409-1", "이미 존재하는 아이디입니다.");
+                });
         Member member = new Member(username, password, nickname);
 
         return memberRepository.save(member);
     }
 
-    public Optional<Member> findByUsername(String username) {   // 되살리기
+    public Optional<Member> findByUsername(String username) {
         return memberRepository.findByUsername(username);
     }
 
