@@ -13,6 +13,8 @@ import jakarta.validation.constraints.Size;
 import org.springframework.transaction.annotation.Transactional;
 import com.back.global.rq.Rq;
 import org.springframework.web.bind.annotation.*;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
 
 
 @RestController
@@ -73,13 +75,16 @@ public class ApiV1MemberController {
     @PostMapping("/login")
     @Transactional(readOnly = true)
     public RsData<MemberLoginResBody> login(
-            @RequestBody @Valid MemberLoginReqBody reqBody
+            @RequestBody @Valid MemberLoginReqBody reqBody,
+            HttpServletResponse response
     ) {
         Member member = memberService.findByUsername(reqBody.username())
                 .orElseThrow(() -> new ServiceException("401-1", "존재하지 않는 아이디입니다."));
 
         if (!member.getPassword().equals(reqBody.password()))
             throw new ServiceException("401-2", "비밀번호가 일치하지 않습니다.");
+
+        response.addCookie(new Cookie("apiKey", member.getApiKey()));
 
         return new RsData<>(
                 "200-1",
