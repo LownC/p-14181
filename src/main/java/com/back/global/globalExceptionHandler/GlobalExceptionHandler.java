@@ -17,6 +17,7 @@ import java.util.stream.Collectors;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.NOT_FOUND;import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.bind.MissingRequestHeaderException;
 
 
 @RestControllerAdvice
@@ -84,6 +85,21 @@ public class GlobalExceptionHandler {
                 new RsData<>(
                         "400-1",
                         "요청 본문이 올바르지 않습니다."
+                ),
+                BAD_REQUEST
+        );
+    }
+
+    @ExceptionHandler(MissingRequestHeaderException.class)
+    public ResponseEntity<RsData<Void>> handle(MissingRequestHeaderException ex) {
+        return new ResponseEntity<>(
+                new RsData<>(
+                        "400-1",
+                        "%s-%s-%s".formatted(
+                                ex.getHeaderName(),
+                                "NotBlank",
+                                ex.getLocalizedMessage()
+                        )
                 ),
                 BAD_REQUEST
         );
