@@ -20,6 +20,8 @@ import java.util.List;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import com.back.domain.member.member.entity.Member;
+import com.back.domain.member.member.service.MemberService;
 
 @ActiveProfiles("test")
 @SpringBootTest
@@ -30,6 +32,8 @@ public class ApiV1PostCommentControllerTest {
     private MockMvc mvc;
     @Autowired
     private PostService postService;
+    @Autowired
+    private MemberService memberService;
 
     @Test
     @DisplayName("댓글 단건조회")
@@ -143,10 +147,13 @@ public class ApiV1PostCommentControllerTest {
     @DisplayName("댓글 작성")
     void t5() throws Exception {
         int postId = 1;
+        Member actor = memberService.findByUsername("user1").get();
+        String actorApiKey = actor.getApiKey();
 
         ResultActions resultActions = mvc
                 .perform(
                         post("/api/v1/posts/%d/comments".formatted(postId))
+                                .header("Authorization", "Bearer " + actorApiKey)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
                                         {
