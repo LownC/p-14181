@@ -18,7 +18,8 @@ import java.util.List;
 import com.back.domain.member.member.entity.Member;
 import com.back.domain.member.member.service.MemberService;
 import com.back.global.exception.ServiceException;
-import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestHeader;import com.back.global.rq.Rq;
+
 
 
 @RestController
@@ -29,12 +30,16 @@ import org.springframework.web.bind.annotation.RequestHeader;
 public class ApiV1PostController {
     private final PostService postService;
     private final MemberService memberService;
+    private final Rq rq;
 
     @GetMapping
     @Transactional(readOnly = true)
     @Operation(summary = "다건 조회")
     public List<PostDto> getItems() {
         List<Post> items = postService.findAll();
+
+        System.out.println("memberService : " + memberService);
+        System.out.println("rq1 : " + rq);
 
         return items
                 .stream()
