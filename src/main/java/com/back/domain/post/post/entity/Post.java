@@ -15,7 +15,7 @@ import static jakarta.persistence.CascadeType.PERSIST;
 import static jakarta.persistence.CascadeType.REMOVE;
 import com.back.domain.member.member.entity.Member;
 import jakarta.persistence.ManyToOne;
-import static jakarta.persistence.FetchType.LAZY;
+import static jakarta.persistence.FetchType.LAZY;import com.back.global.exception.ServiceException;
 
 
 @Entity
@@ -60,4 +60,15 @@ public class Post extends BaseEntity {
 
         return comments.remove(postComment);
     }
+
+    public void checkActorCanModify(Member actor) {
+        if (author.getId() != actor.getId())
+            throw new ServiceException("403-1", "글 수정 권한이 없습니다.");
+    }
+
+    public void checkActorCanDelete(Member actor) {
+        if (author.getId() != actor.getId())
+            throw new ServiceException("403-2", "글 삭제 권한이 없습니다.");
+    }
+
 }

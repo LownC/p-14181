@@ -8,7 +8,7 @@ import jakarta.persistence.ManyToOne;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-import static jakarta.persistence.FetchType.LAZY;
+import static jakarta.persistence.FetchType.LAZY;import com.back.global.exception.ServiceException;
 
 @Entity
 @Getter
@@ -29,4 +29,15 @@ public class PostComment extends BaseEntity {
     public void modify(String content) {
         this.content = content;
     }
+
+    public void checkActorCanModify(Member actor) {
+        if (author.getId() != actor.getId())
+            throw new ServiceException("403-1", "댓글 수정 권한이 없습니다.");
+    }
+
+    public void checkActorCanDelete(Member actor) {
+        if (author.getId() != actor.getId())
+            throw new ServiceException("403-2", "댓글 삭제 권한이 없습니다.");
+    }
+
 }
