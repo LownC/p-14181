@@ -14,6 +14,7 @@ import jakarta.servlet.http.HttpServletResponse;
 public class Rq {
     private final MemberService memberService;
     private final HttpServletRequest req;
+    private final HttpServletResponse resp;
 
     public Member getActor() {
         String headerAuthorization = req.getHeader("Authorization");
@@ -31,5 +32,11 @@ public class Rq {
                 .orElseThrow(() -> new ServiceException("401-3", "API 키가 유효하지 않습니다."));
 
         return member;
+    }
+
+    public void setCookie(String name, String value) {
+        resp.addCookie(
+                new Cookie(name, value)
+        );
     }
 }
