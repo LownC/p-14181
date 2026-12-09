@@ -21,9 +21,9 @@ public class Rq {
     public Member getActor() {
         String apiKey;
 
-        String headerAuthorization = req.getHeader("Authorization");
+        String headerAuthorization = getHeader("Authorization", "");
 
-        if (headerAuthorization != null && !headerAuthorization.isBlank()) {
+        if (!headerAuthorization.isBlank()) {
             if (!headerAuthorization.startsWith("Bearer "))
                 throw new ServiceException("401-2", "Authorization 헤더가 Bearer 형식이 아닙니다.");
 
@@ -49,6 +49,13 @@ public class Rq {
         cookie.setHttpOnly(true);
 
         resp.addCookie(cookie);
+    }
+
+    private String getHeader(String name, String defaultValue) {
+        return Optional
+                .ofNullable(req.getHeader(name))
+                .filter(headerValue -> !headerValue.isBlank())
+                .orElse(defaultValue);
     }
 
     private String getCookieValue(String name, String defaultValue) {
