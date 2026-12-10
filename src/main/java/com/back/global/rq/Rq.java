@@ -67,4 +67,13 @@ public class Rq {
                 .orElse(defaultValue);
     }
 
+    public void deleteCookie(String name) {
+        Cookie cookie = new Cookie(name, "");
+        cookie.setPath("/");
+        cookie.setHttpOnly(true);
+        cookie.setMaxAge(0);
+
+        resp.addCookie(cookie);
+    }
+
 }

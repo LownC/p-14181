@@ -13,9 +13,6 @@ import jakarta.validation.constraints.Size;
 import org.springframework.transaction.annotation.Transactional;
 import com.back.global.rq.Rq;
 import org.springframework.web.bind.annotation.*;
-import jakarta.servlet.http.Cookie;
-import jakarta.servlet.http.HttpServletResponse;
-
 
 @RestController
 @RequestMapping("/api/v1/members")
@@ -92,6 +89,16 @@ public class ApiV1MemberController {
                         new MemberDto(member),
                         member.getApiKey()
                 )
+        );
+    }
+
+    @DeleteMapping("/logout")
+    public RsData<Void> logout() {
+        rq.deleteCookie("apiKey");
+
+        return new RsData<>(
+                "200-1",
+                "로그아웃 되었습니다."
         );
     }
 
