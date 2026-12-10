@@ -9,6 +9,7 @@ import java.security.Key;
 import java.util.Date;
 import java.util.Map;
 import javax.crypto.SecretKey;
+import java.util.LinkedHashMap;
 
 public class Ut {
     public static class jwt {
@@ -48,6 +49,21 @@ public class Ut {
             }
 
             return true;
+        }
+        public static Map<String, Object> payload(String secret, String jwtStr) {
+            SecretKey secretKey = Keys.hmacShaKeyFor(secret.getBytes());
+
+            try {
+                return new LinkedHashMap<>(
+                        Jwts.parser()
+                                .verifyWith(secretKey)
+                                .build()
+                                .parseSignedClaims(jwtStr)
+                                .getPayload()
+                );
+            } catch (Exception e) {
+                return null;
+            }
         }
     }
 }
