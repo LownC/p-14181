@@ -31,6 +31,7 @@ Spring Boot 인증/인가 강의([slog.gg/p/14181](https://www.slog.gg/p/14181))
 |---|---|---|---|
 | 회원 | POST | `/api/v1/members` | - |
 | 회원 | POST | `/api/v1/members/login` | - |
+| 회원 | DELETE | `/api/v1/members/logout` | - |
 | 회원 | GET | `/api/v1/members/me` | 필요 |
 | 글 | GET | `/api/v1/posts`, `/api/v1/posts/{id}` | - |
 | 글 | POST | `/api/v1/posts` | 필요 |
@@ -51,8 +52,10 @@ Spring Boot 인증/인가 강의([slog.gg/p/14181](https://www.slog.gg/p/14181))
 
 apiKey는 두 가지 방법으로 보낼 수 있습니다. 둘 다 있으면 헤더가 우선입니다.
 
-1. `Authorization: Bearer {apiKey}` 헤더 (앱 환경)
-2. `apiKey` 쿠키 (웹 환경). 로그인 시 `path=/`, `HttpOnly`로 발급되어 JS에서 읽을 수 없고 요청마다 자동 전송됩니다.
+1. `Authorization: Bearer {apiKey}` 또는 `Bearer {apiKey} {accessToken}` 헤더 (앱 환경)
+2. `apiKey`, `accessToken` 쿠키 (웹 환경). 로그인 시 `path=/`, `HttpOnly`로 발급되어 JS에서 읽을 수 없고 요청마다 자동 전송됩니다. 로그아웃하면 `Max-Age=0`으로 삭제됩니다.
+
+로그인하면 apiKey(refresh token 역할)와 함께 JWT **accessToken**(유효 20분)이 발급됩니다. 인증할 때 accessToken이 유효하면 그것으로 회원을 찾고, 없거나 만료되었으면 apiKey로 조회합니다.
 
 | 코드 | 의미 |
 |---|---|
@@ -72,6 +75,7 @@ com.back
 │     ├─ post         글
 │     └─ postComment  댓글
 └─ global
+   ├─ app             AppConfig (dev/test/prod 환경 판별)
    ├─ rq              요청 컨텍스트 (인증, 쿠키/헤더 읽기, 쿠키 쓰기)
    ├─ rsData          공통 응답 형식
    ├─ exception       ServiceException
@@ -84,7 +88,7 @@ com.back
 
 ## 진행 상황
 
-강의 1~52강까지 완료했습니다.
+강의 1~75강까지 완료했습니다.
 
 | 강 | 내용 |
 |---|---|
@@ -94,3 +98,5 @@ com.back
 | 37~40 | 인증·권한 테스트 보강, 내 정보 API |
 | 41~47 | 로컬 스토리지 vs 쿠키, XSS, HttpOnly (개념) |
 | 48~52 | 로그인 쿠키 발급, 쿠키로 인증, `getActor` 리팩토링 |
+| 53~59 | 샘플 회원 apiKey 편의 설정(`AppConfig`로 운영 제외), 로그아웃, Swagger Bearer 인증, 쿠키 삭제 통합 |
+| 60~75 | JWT 액세스 토큰: jjwt, `Ut.jwt`, `AuthTokenService`, 설정 파일 분리, 로그인 시 발급, `getActor`에서 우선 사용 |
