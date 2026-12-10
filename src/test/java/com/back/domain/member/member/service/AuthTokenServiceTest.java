@@ -19,6 +19,7 @@ import com.back.standard.util.Ut;
 import com.back.domain.member.member.entity.Member;
 import io.jsonwebtoken.Claims;
 import java.util.LinkedHashMap;
+import org.springframework.beans.factory.annotation.Value;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -28,8 +29,11 @@ public class AuthTokenServiceTest {
     private MemberService memberService;
     @Autowired
     private AuthTokenService authTokenService;
-    private final int expireSeconds = 60 * 60 * 24 * 365;
-    private final String secret = "abcdefghijklmnopqrstuvwxyz1234567890abcdefghijklmnopqrstuvwxyz1234567890";
+    @Value("${custom.accessToken.expirationSeconds}")
+    private int expireSeconds;
+
+    @Value("${custom.jwt.secretKey}")
+    private String secret;
 
     @Test
     @DisplayName("authTokenService 서비스가 존재한다.")
