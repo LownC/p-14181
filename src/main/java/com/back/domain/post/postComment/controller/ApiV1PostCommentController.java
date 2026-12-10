@@ -18,12 +18,14 @@ import org.springframework.web.bind.annotation.*;
 import com.back.global.rq.Rq;
 
 import java.util.List;import com.back.global.exception.ServiceException;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 
 
 @RestController
 @RequestMapping("/api/v1/posts/{postId}/comments")
 @RequiredArgsConstructor
 @Tag(name = "ApiV1PostCommentController", description = "API 댓글 컨트롤러")
+@SecurityRequirement(name = "bearerAuth")
 public class ApiV1PostCommentController {
     private final PostService postService;
     private final Rq rq;

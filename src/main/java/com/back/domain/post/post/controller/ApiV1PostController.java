@@ -19,6 +19,7 @@ import com.back.domain.member.member.entity.Member;
 import com.back.global.rq.Rq;
 import com.back.global.exception.ServiceException;
 import org.springframework.web.bind.annotation.RequestHeader;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 
 
 @RestController
@@ -26,6 +27,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 @RequestMapping("/api/v1/posts")
 @RequiredArgsConstructor
 @Tag(name = "ApiV1PostController", description = "API 글 컨트롤러")
+@SecurityRequirement(name = "bearerAuth")
 public class ApiV1PostController {
     private final PostService postService;
     private final Rq rq;
