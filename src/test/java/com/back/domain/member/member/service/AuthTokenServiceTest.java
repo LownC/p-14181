@@ -17,6 +17,8 @@ import java.util.Date;
 import java.util.Map;
 import com.back.standard.util.Ut;
 import com.back.domain.member.member.entity.Member;
+import io.jsonwebtoken.Claims;
+import java.util.LinkedHashMap;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -36,7 +38,7 @@ public class AuthTokenServiceTest {
     }
 
     @Test
-    @DisplayName("jjwt 최신 방식으로 JWT 생성, {name=\"Paul\", age=23}")
+    @DisplayName("jjwt 최신 방식으로 JWT 생성, {name=\"Paul\", age=23}, 그리고 payload 추출")
     void t2() {
         // 토큰 만료기간: 1년
         long expireMillis = 1000L * expireSeconds;
@@ -47,9 +49,12 @@ public class AuthTokenServiceTest {
         // 발행 시간과 만료 시간 설정
         Date issuedAt = new Date();
         Date expiration = new Date(issuedAt.getTime() + expireMillis);
-
+        Map<String, Object> payload = Map.of(
+                "name", "Paul",
+                "age", 23
+        );
         String jwt = Jwts.builder()
-                .claims(Map.of("name", "Paul", "age", 23)) // 내용
+                .claims(payload) // 내용
                 .issuedAt(issuedAt) // 생성날짜
                 .expiration(expiration) // 만료날짜
                 .signWith(secretKey) // 키 서명
@@ -57,7 +62,17 @@ public class AuthTokenServiceTest {
 
         assertThat(jwt).isNotBlank();
 
-        System.out.println("jwt = " + jwt);
+        // 키가 유효한지 테스트
+        Claims claims = Jwts.parser()
+                .verifyWith(secretKey)
+                .build()
+                .parseSignedClaims(jwt)
+                .getPayload();
+
+        Map<String, Object> parsedPayload = new LinkedHashMap<>(claims);
+
+        assertThat(parsedPayload)
+                .containsAllEntriesOf(payload);
     }
 
     @Test
