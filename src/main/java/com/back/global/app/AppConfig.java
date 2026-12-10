@@ -2,11 +2,13 @@ package com.back.global.app;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
+import org.springframework.beans.factory.annotation.Autowired;
 
 @Configuration
 public class AppConfig {
     private static Environment environment;
 
+    @Autowired
     public AppConfig(Environment environment) {
         AppConfig.environment = environment;
     }
