@@ -18,6 +18,8 @@ import jakarta.servlet.http.Cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.blankOrNullString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 
 
@@ -198,4 +200,36 @@ public class ApiV1MemberControllerTest {
                 });
     }
 
+    @Test
+    @DisplayName("엑세스 토큰이 만료되었거나 유효하지 않다면 apiKey를 통해서 재발급")
+    void t7() throws Exception {
+        Member actor = memberService.findByUsername("user1").get();
+        String actorApiKey = actor.getApiKey();
+
+        ResultActions resultActions = mvc
+                .perform(
+                        get("/api/v1/members/me")
+                                .header("Authorization", "Bearer " + actorApiKey + " wrong-access-token")
+                )
+                .andDo(print());
+
+        resultActions
+                .andExpect(handler().handlerType(ApiV1MemberController.class))
+                .andExpect(handler().methodName("me"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Authorization", not(blankOrNullString())))
+                .andExpect(
+                        result -> {
+                            Cookie accessTokenCookie = result.getResponse().getCookie("accessToken");
+                            assertThat(accessTokenCookie.getValue()).isNotBlank();
+                            assertThat(accessTokenCookie.getPath()).isEqualTo("/");
+                            assertThat(accessTokenCookie.isHttpOnly()).isTrue();
+
+                            String headerAuthorization = result.getResponse().getHeader("Authorization");
+                            assertThat(headerAuthorization).isNotBlank();
+
+                            assertThat(headerAuthorization).isEqualTo(accessTokenCookie.getValue());
+                        }
+                );
+    }
 }
