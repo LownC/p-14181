@@ -13,6 +13,8 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 import static jakarta.persistence.GenerationType.IDENTITY;
+import lombok.Setter;
+import static lombok.AccessLevel.PROTECTED;
 
 @MappedSuperclass
 @EntityListeners(AuditingEntityListener.class)
@@ -20,7 +22,8 @@ import static jakarta.persistence.GenerationType.IDENTITY;
 public abstract class BaseEntity {
     @Id
     @GeneratedValue(strategy = IDENTITY)
-    protected int id;
+    @Setter(PROTECTED)
+    private int id;
 
     @CreatedDate
     private LocalDateTime createDate;
