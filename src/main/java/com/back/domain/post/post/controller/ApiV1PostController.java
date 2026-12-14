@@ -20,7 +20,6 @@ import com.back.global.rq.Rq;
 import com.back.global.exception.ServiceException;
 import org.springframework.web.bind.annotation.RequestHeader;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
-import com.back.domain.member.member.service.MemberService;
 
 
 @RestController
@@ -32,7 +31,6 @@ import com.back.domain.member.member.service.MemberService;
 public class ApiV1PostController {
     private final PostService postService;
     private final Rq rq;
-    private final MemberService memberService;
 
     @GetMapping
     @Transactional(readOnly = true)
@@ -93,7 +91,7 @@ public class ApiV1PostController {
     public RsData<PostDto> write(
             @RequestBody @Valid PostWriteReqBody reqBody
     ) {
-        Member actor = memberService.findById(rq.getActor().getId()).get();
+        Member actor = rq.getActor();
 
         Post post = postService.write(actor, reqBody.title, reqBody.content);
 
