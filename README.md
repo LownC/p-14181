@@ -33,6 +33,8 @@ Spring Boot 인증/인가 강의([slog.gg/p/14181](https://www.slog.gg/p/14181))
 | 회원 | POST | `/api/v1/members/login` | - |
 | 회원 | DELETE | `/api/v1/members/logout` | - |
 | 회원 | GET | `/api/v1/members/me` | 필요 |
+| 관리자 | GET | `/api/v1/adm/members`, `/api/v1/adm/members/{id}` | 관리자 |
+| 관리자 | GET | `/api/v1/adm/posts/count` | 관리자 |
 | 글 | GET | `/api/v1/posts`, `/api/v1/posts/{id}` | - |
 | 글 | POST | `/api/v1/posts` | 필요 |
 | 글 | PUT / DELETE | `/api/v1/posts/{id}` | 필요 (작성자만) |
@@ -62,7 +64,7 @@ apiKey는 두 가지 방법으로 보낼 수 있습니다. 둘 다 있으면 헤
 | 401-1 | 인증 정보 없음 (로그인 후 이용해주세요.) |
 | 401-2 | Authorization 헤더가 Bearer 형식이 아님 |
 | 401-3 | 유효하지 않은 apiKey |
-| 403-1 | 수정 권한 없음 |
+| 403-1 | 권한 없음 (관리자 전용 API 접근 등) |
 | 403-2 | 삭제 권한 없음 |
 
 ## 구조
@@ -75,7 +77,8 @@ com.back
 │     ├─ post         글
 │     └─ postComment  댓글
 └─ global
-   ├─ app             AppConfig (dev/test/prod 환경 판별)
+   ├─ app             AppConfig (환경 판별, PasswordEncoder 빈)
+   ├─ security        SecurityConfig, CustomAuthenticationFilter
    ├─ rq              요청 컨텍스트 (인증, 쿠키/헤더 읽기, 쿠키 쓰기)
    ├─ rsData          공통 응답 형식
    ├─ exception       ServiceException
@@ -88,7 +91,7 @@ com.back
 
 ## 진행 상황
 
-강의 1~75강까지 완료했습니다.
+강의 1~112강까지 완료했습니다.
 
 | 강 | 내용 |
 |---|---|
@@ -100,3 +103,6 @@ com.back
 | 48~52 | 로그인 쿠키 발급, 쿠키로 인증, `getActor` 리팩토링 |
 | 53~59 | 샘플 회원 apiKey 편의 설정(`AppConfig`로 운영 제외), 로그아웃, Swagger Bearer 인증, 쿠키 삭제 통합 |
 | 60~75 | JWT 액세스 토큰: jjwt, `Ut.jwt`, `AuthTokenService`, 설정 파일 분리, 로그인 시 발급, `getActor`에서 우선 사용 |
+| 76~89 | JWT 개념 정리, accessToken payload(`id`, `username`, `name`)로 DB 조회 없이 인증, 만료 시 apiKey로 재발급(쿠키·`Authorization` 응답 헤더) |
+| 90~94 | 관리자 API(`/api/v1/adm/...`): 회원 다건·단건 조회, 글 개수 조회, 관리자만 접근(403-1), `me` 응답 단순화 |
+| 95~112 | Spring Security 도입: `SecurityConfig`, BCrypt 비밀번호 암호화, `CustomAuthenticationFilter`에서 apiKey/accessToken 추출·인증·재발급, 필터 예외를 JSON으로 응답 |
