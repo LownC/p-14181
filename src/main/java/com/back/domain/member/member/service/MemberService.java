@@ -4,6 +4,7 @@ import com.back.domain.member.member.entity.Member;
 import com.back.domain.member.member.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import java.util.List;
 import java.util.Optional;
 import com.back.global.exception.ServiceException;
 import java.util.Map;
@@ -48,4 +49,7 @@ public class MemberService {
         return memberRepository.findById(id);
     }
 
+    public List<Member> findAll() {
+        return memberRepository.findAll();
+    }
 }
