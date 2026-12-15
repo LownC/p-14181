@@ -86,12 +86,12 @@ com.back
    └─ initData        샘플 데이터
 ```
 
-- `Rq`: 컨트롤러마다 반복되던 인증 코드를 모은 클래스입니다. `getActor()`가 헤더 또는 쿠키에서 apiKey를 찾아 회원을 반환합니다.
+- `Rq`: 요청 컨텍스트입니다. 인증 필터(`CustomAuthenticationFilter`)가 인증한 회원을 `setActor`로 넣어 주고, 컨트롤러는 `getActor`로 꺼내 씁니다. 쿠키/헤더 읽기·쓰기도 담당합니다.
 - 권한체크는 도메인 규칙이므로 엔티티(`Post`, `PostComment`)의 `checkActorCanModify/Delete`가 담당합니다.
 
 ## 진행 상황
 
-강의 1~112강까지 완료했습니다.
+강의 1~122강까지 완료했습니다.
 
 | 강 | 내용 |
 |---|---|
@@ -106,3 +106,4 @@ com.back
 | 76~89 | JWT 개념 정리, accessToken payload(`id`, `username`, `name`)로 DB 조회 없이 인증, 만료 시 apiKey로 재발급(쿠키·`Authorization` 응답 헤더) |
 | 90~94 | 관리자 API(`/api/v1/adm/...`): 회원 다건·단건 조회, 글 개수 조회, 관리자만 접근(403-1), `me` 응답 단순화 |
 | 95~112 | Spring Security 도입: `SecurityConfig`, BCrypt 비밀번호 암호화, `CustomAuthenticationFilter`에서 apiKey/accessToken 추출·인증·재발급, 필터 예외를 JSON으로 응답 |
+| 113~122 | 시큐리티 인증 객체: `SecurityContextHolder`에 `SecurityUser`(id, name) 등록, 관리자에게 `ROLE_ADMIN`, 경로별 접근 규칙(`/api/*/adm/**`는 ADMIN), 401/403 JSON 응답 핸들러, 컨트롤러의 수동 권한 체크 제거, `Rq`는 필터가 넣어 준 actor를 사용 |
