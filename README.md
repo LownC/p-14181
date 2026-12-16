@@ -86,12 +86,12 @@ com.back
    └─ initData        샘플 데이터
 ```
 
-- `Rq`: 요청 컨텍스트입니다. 인증 필터(`CustomAuthenticationFilter`)가 인증한 회원을 `setActor`로 넣어 주고, 컨트롤러는 `getActor`로 꺼내 씁니다. 쿠키/헤더 읽기·쓰기도 담당합니다.
+- `Rq`: 요청 컨텍스트입니다. `getActor()`는 시큐리티 `SecurityContext`에 등록된 회원(`SecurityUser`)을 반환하고, 쿠키·헤더 읽기/쓰기도 담당합니다. 인증은 `CustomAuthenticationFilter`가 처리합니다.
 - 권한체크는 도메인 규칙이므로 엔티티(`Post`, `PostComment`)의 `checkActorCanModify/Delete`가 담당합니다.
 
 ## 진행 상황
 
-강의 1~122강까지 완료했습니다.
+강의 1~132강까지 완료했습니다.
 
 | 강 | 내용 |
 |---|---|
@@ -107,3 +107,4 @@ com.back
 | 90~94 | 관리자 API(`/api/v1/adm/...`): 회원 다건·단건 조회, 글 개수 조회, 관리자만 접근(403-1), `me` 응답 단순화 |
 | 95~112 | Spring Security 도입: `SecurityConfig`, BCrypt 비밀번호 암호화, `CustomAuthenticationFilter`에서 apiKey/accessToken 추출·인증·재발급, 필터 예외를 JSON으로 응답 |
 | 113~122 | 시큐리티 인증 객체: `SecurityContextHolder`에 `SecurityUser`(id, name) 등록, 관리자에게 `ROLE_ADMIN`, 경로별 접근 규칙(`/api/*/adm/**`는 ADMIN), 401/403 JSON 응답 핸들러, 컨트롤러의 수동 권한 체크 제거, `Rq`는 필터가 넣어 준 actor를 사용 |
+| 123~132 | `SecurityContext`에서 actor 조회, Bearer 형식 오류(401-2) 테스트, 인증 실패 응답을 `RsData`로 직렬화(`Ut.json`), Swagger 요약, formLogin·httpBasic 비활성화, `` 테스트, `CustomUserDetailsService`, 쿠키 보안 속성, CORS를 `SecurityConfig`로 이동(`WebMvcConfig` 삭제) |
